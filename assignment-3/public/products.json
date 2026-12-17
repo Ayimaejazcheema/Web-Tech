@@ -1,0 +1,75 @@
+[
+  {
+    "id": 1,
+    "name": "Espresso",
+    "price": 350,
+    "category": "hot",
+    "image": "https://images.unsplash.com/photo-1510707577719-ae7c14805e3a",
+    "alt": "Espresso coffee",
+    "description": "A small, rich and bold coffee."
+  },
+  {
+    "id": 2,
+    "name": "Classic Latte",
+    "price": 450,
+    "category": "hot",
+    "image": "https://images.unsplash.com/photo-1570968915860-54d5c301fa9f",
+    "alt": "Classic latte in a cup",
+    "description": "Smooth espresso with steamed milk.",
+    "details": "Enjoy a smooth espresso mixed with steamed milk and a light layer of foam. This creamy classic is a comforting choice for your coffee break."
+  },
+  {
+    "id": 3,
+    "name": "Cappuccino",
+    "price": 425,
+    "category": "hot",
+    "image": "https://images.unsplash.com/photo-1534778101976-62847782c213",
+    "alt": "Cappuccino coffee",
+    "description": "Espresso topped with creamy foam."
+  },
+  {
+    "id": 4,
+    "name": "Americano",
+    "price": 375,
+    "category": "hot",
+    "image": "https://images.unsplash.com/photo-1509042239860-f550ce710b93",
+    "alt": "Americano coffee",
+    "description": "A classic coffee with a bold flavour."
+  },
+  {
+    "id": 5,
+    "name": "Iced Coffee",
+    "price": 500,
+    "category": "cold",
+    "image": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735",
+    "alt": "Iced coffee in a glass",
+    "description": "Chilled coffee for a refreshing break."
+  },
+  {
+    "id": 6,
+    "name": "Iced Mocha",
+    "price": 525,
+    "category": "cold",
+    "image": "https://images.unsplash.com/photo-1572490122747-3968b75cc699",
+    "alt": "Iced mocha coffee",
+    "description": "Chocolate and coffee served over ice."
+  },
+  {
+    "id": 7,
+    "name": "Caramel Iced Coffee",
+    "price": 550,
+    "category": "cold",
+    "image": "https://images.unsplash.com/photo-1517701604599-bb29b565090c",
+    "alt": "Caramel iced coffee",
+    "description": "Sweet caramel with chilled coffee."
+  },
+  {
+    "id": 8,
+    "name": "Iced Latte",
+    "price": 475,
+    "category": "cold",
+    "image": "https://images.unsplash.com/photo-1442512595331-e89e73853f31",
+    "alt": "Iced latte coffee",
+    "description": "Cold milk blended with rich espresso."
+  }
+]

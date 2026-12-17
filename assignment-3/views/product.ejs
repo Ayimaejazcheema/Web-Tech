@@ -1,0 +1,48 @@
+<!-- PRODUCT DETAILS -->
+<div class="container py-5">
+  <a href="/#menu" class="back-link">
+    <i class="bi bi-arrow-left"></i> Back to Menu
+  </a>
+
+  <div class="row align-items-center g-4 mt-2">
+    <div class="col-12 col-md-6">
+      <div class="detail-image-box">
+        <img
+          src="<%= product.image %>?auto=format&fit=crop&w=900&q=85"
+          alt="<%= product.alt %>"
+          class="detail-image"
+        />
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <p class="small-heading">OUR COFFEE MENU</p>
+
+      <h1 class="detail-title"><%= product.name %></h1>
+
+      <h2 class="detail-price">Rs. <%= product.price %></h2>
+
+      <p class="detail-description">
+        <%= product.details || product.description %>
+      </p>
+
+      <label for="quantity" class="form-label">Quantity</label>
+
+      <input
+        type="number"
+        id="quantity"
+        class="form-control quantity-input"
+        value="1"
+        min="1"
+      />
+
+      <button
+        type="button"
+        class="btn detail-button add-button-detail mt-3"
+        data-id="<%= product.id %>"
+      >
+        <i class="bi bi-cart-plus"></i> Add to Cart
+      </button>
+    </div>
+  </div>
+</div>
