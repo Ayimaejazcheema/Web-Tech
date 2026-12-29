@@ -4,17 +4,89 @@ const Product = require("../models/Product");
 
 const router = express.Router();
 
-// Maximum quantity per product
 const MAX_QUANTITY = 3;
+const SHIPPING_CHARGE = 200;
+const FREE_SHIPPING_THRESHOLD = 2500;
 
-// Add product to cart
+// GET: Display shopping cart
+router.get("/", async (req, res, next) => {
+  try {
+    const cart = req.session.cart || [];
+
+    // Collect all product IDs
+    const productIds = cart.map((item) => item.productId);
+
+    // Fetch all products using one database query
+    const products = await Product.find({
+      _id: { $in: productIds },
+    });
+
+    // Prepare cart items
+    const cartItems = cart
+      .map((item) => {
+        const product = products.find(
+          (p) => p._id.toString() === item.productId,
+        );
+
+        if (!product) {
+          return null;
+        }
+
+        return {
+          productId: product._id.toString(),
+          name: product.name,
+          image: product.image,
+          price: product.price,
+          quantity: item.quantity,
+          lineTotal: product.price * item.quantity,
+        };
+      })
+      .filter((item) => item !== null);
+
+    // Calculate subtotal
+    const subtotal = cartItems.reduce(
+      (total, item) => total + item.lineTotal,
+      0,
+    );
+
+    // Calculate shipping
+    const shipping =
+      cartItems.length === 0 || subtotal >= FREE_SHIPPING_THRESHOLD
+        ? 0
+        : SHIPPING_CHARGE;
+
+    // Calculate grand total
+    const grandTotal = subtotal + shipping;
+
+    // Calculate remaining amount for free shipping
+    const remainingForFreeShipping = Math.max(
+      0,
+      FREE_SHIPPING_THRESHOLD - subtotal,
+    );
+
+    // Render cart page
+    res.render("cart", {
+      title: "Shopping Cart",
+      cartItems,
+      subtotal,
+      shipping,
+      grandTotal,
+      remainingForFreeShipping,
+      freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST: Add product to cart
 router.post("/add", async (req, res, next) => {
   try {
     const { productId } = req.body;
     const quantity = Number(req.body.quantity);
 
     // Validate product ID
-    if (!mongoose.isValidObjectId(productId)) {
+    if (typeof productId !== "string" || !mongoose.isValidObjectId(productId)) {
       req.flash("error", "Invalid product ID.");
       return res.redirect(303, "/#menu");
     }
@@ -27,10 +99,11 @@ router.post("/add", async (req, res, next) => {
 
     if (quantity > MAX_QUANTITY) {
       req.flash("error", "Maximum quantity per product is 3.");
+
       return res.redirect(303, "/#menu");
     }
 
-    // Find product in MongoDB
+    // Find product in database
     const product = await Product.findById(productId);
 
     if (!product) {
@@ -38,21 +111,23 @@ router.post("/add", async (req, res, next) => {
       return res.redirect(303, "/#menu");
     }
 
-    // Initialize cart
+    const normalizedId = product._id.toString();
+
+    // Initialize session cart
     if (!req.session.cart) {
       req.session.cart = [];
     }
 
     const cart = req.session.cart;
 
-    // Check existing cart item
-    const existingItem = cart.find((item) => item.productId === productId);
+    // Find existing cart item
+    const existingItem = cart.find((item) => item.productId === normalizedId);
 
     const totalQuantity = existingItem
       ? existingItem.quantity + quantity
       : quantity;
 
-    // Validate maximum quantity
+    // Maximum quantity validation
     if (totalQuantity > MAX_QUANTITY) {
       req.flash(
         "error",
@@ -62,24 +137,23 @@ router.post("/add", async (req, res, next) => {
       return res.redirect(303, "/#menu");
     }
 
-    // Validate available stock
+    // Stock validation
     if (totalQuantity > product.stock) {
       req.flash("error", "Not enough stock available.");
 
       return res.redirect(303, "/#menu");
     }
 
-    // Update existing item
+    // Update or add cart item
     if (existingItem) {
       existingItem.quantity = totalQuantity;
     } else {
-      // Add new item
       cart.push({
-        productId: product._id.toString(),
+        productId: normalizedId,
         name: product.name,
         price: product.price,
         image: product.image,
-        quantity: quantity,
+        quantity,
       });
     }
 
