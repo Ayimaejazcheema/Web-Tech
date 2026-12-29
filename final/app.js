@@ -6,12 +6,18 @@ const path = require("path");
 const session = require("express-session");
 const flash = require("connect-flash");
 
+const requestLogger = require("./middleware/requestLogger");
+const cartMiddleware = require("./middleware/cartMiddleware");
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Configure EJS
+// EJS configuration
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
+
+// Custom request logger
+app.use(requestLogger);
 
 // Static files
 app.use(express.static(path.join(__dirname, "public")));
@@ -20,7 +26,7 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Validate session secret
+// Session secret validation
 if (!process.env.SESSION_SECRET) {
   console.error("SESSION_SECRET is missing");
   process.exit(1);
@@ -41,26 +47,17 @@ app.use(
   }),
 );
 
-// Flash messages
+// Flash middleware
 app.use(flash());
 
-// Global template variables
-app.use((req, res, next) => {
-  res.locals.success = req.flash("success");
-  res.locals.error = req.flash("error");
-
-  const cart = req.session.cart || [];
-
-  res.locals.cartCount = cart.reduce((total, item) => total + item.quantity, 0);
-
-  next();
-});
+// Custom cart and flash middleware
+app.use(cartMiddleware);
 
 // Routes
 app.use("/", require("./routes/products"));
 app.use("/cart", require("./routes/cart"));
 
-// Custom 404 page
+// Catch-all 404 handler
 app.use((req, res) => {
   res.status(404).render("404", {
     title: "Page Not Found",
@@ -68,7 +65,7 @@ app.use((req, res) => {
   });
 });
 
-// Global error handler
+// Global error-handling middleware
 app.use((err, req, res, next) => {
   console.error(err);
 
@@ -81,7 +78,7 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Database connection
+// Connect to MongoDB and start server
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {
@@ -93,5 +90,6 @@ mongoose
   })
   .catch((error) => {
     console.error("MongoDB connection failed:", error.message);
+
     process.exit(1);
   });
