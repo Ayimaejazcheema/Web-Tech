@@ -63,12 +63,11 @@
 
     <%
         const hotProducts = products.filter(product =>
-            product.category === 'Hot Coffee'
+            /hot/i.test(product.category)
         );
 
         const coldProducts = products.filter(product =>
-            product.category === 'Iced Coffee' ||
-            product.category === 'Blended Coffee'
+            /cold|iced|blended/i.test(product.category)
         );
 
         const sections = [
@@ -87,10 +86,63 @@
                 items: coldProducts
             }
         ];
+
+        const otherProducts = products.filter(product =>
+            !hotProducts.includes(product) &&
+            !coldProducts.includes(product)
+        );
+
+        if (otherProducts.length > 0) {
+            sections.push({
+                id: 'other-products',
+                heading: 'Other Products',
+                description: 'Explore more of our favourites.',
+                className: 'cold-section',
+                items: otherProducts
+            });
+        }
     %>
 
     <!-- PRODUCT MENU -->
     <main class="container product-section" id="menu">
+
+        <!-- SUCCESS MESSAGES -->
+        <% success.forEach(message => { %>
+
+            <div class="alert alert-success alert-dismissible fade show"
+                 role="alert">
+
+                <i class="bi bi-check-circle-fill"></i>
+
+                <%= message %>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+
+        <% }); %>
+
+        <!-- ERROR MESSAGES -->
+        <% error.forEach(message => { %>
+
+            <div class="alert alert-danger alert-dismissible fade show"
+                 role="alert">
+
+                <i class="bi bi-exclamation-circle-fill"></i>
+
+                <%= message %>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+
+        <% }); %>
 
         <% if (products.length === 0) { %>
 
@@ -172,15 +224,42 @@
 
                                         </div>
 
-                                        <button
-                                            type="button"
-                                            class="btn add-button"
-                                            <% if (product.stock <= 0) { %>
-                                                disabled
-                                            <% } %>
-                                        >
-                                            Add to Cart
-                                        </button>
+                                        <!-- ADD TO CART FORM -->
+                                        <form action="/cart/add" method="POST">
+
+                                            <input
+                                                type="hidden"
+                                                name="productId"
+                                                value="<%= product._id %>"
+                                            />
+
+                                            <input
+                                                type="hidden"
+                                                name="quantity"
+                                                value="1"
+                                            />
+
+                                            <button
+                                                type="submit"
+                                                class="btn add-button"
+                                                <% if (product.stock <= 0) { %>
+                                                    disabled
+                                                <% } %>
+                                            >
+
+                                                <% if (product.stock > 0) { %>
+
+                                                    Add to Cart
+
+                                                <% } else { %>
+
+                                                    Out of Stock
+
+                                                <% } %>
+
+                                            </button>
+
+                                        </form>
 
                                     </div>
 
@@ -201,6 +280,8 @@
     </main>
 
     <%- include('partials/footer') %>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 

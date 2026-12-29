@@ -23,10 +23,8 @@
 
 <body>
 
-    <!-- HEADER PARTIAL -->
     <%- include('partials/header') %>
 
-    <!-- PRODUCT DETAILS -->
     <main class="container py-5">
 
         <a href="/#menu" class="back-link">
@@ -92,46 +90,61 @@
 
                 <% } %>
 
-                <!-- QUANTITY -->
-                <label for="quantity" class="form-label">
-                    Quantity
-                </label>
+                <!-- ADD TO CART FORM -->
+                <form action="/cart/add" method="POST">
 
-                <input
-                    type="number"
-                    id="quantity"
-                    name="quantity"
-                    class="form-control quantity-input"
-                    value="<%= product.stock > 0 ? 1 : 0 %>"
-                    min="<%= product.stock > 0 ? 1 : 0 %>"
-                    max="<%= product.stock %>"
-                    <% if (product.stock <= 0) { %>
-                        disabled
-                    <% } %>
-                />
+                    <input
+                        type="hidden"
+                        name="productId"
+                        value="<%= product._id %>"
+                    />
 
-                <!-- ADD TO CART BUTTON -->
-                <button
-                    type="button"
-                    class="btn detail-button mt-3"
-                    <% if (product.stock <= 0) { %>
-                        disabled
-                    <% } %>
-                >
+                    <label for="quantity" class="form-label">
+                        Quantity
+                    </label>
 
-                    <i class="bi bi-cart-plus"></i>
+                    <input
+                        type="number"
+                        id="quantity"
+                        name="quantity"
+                        class="form-control quantity-input"
+                        value="<%= product.stock > 0 ? 1 : 0 %>"
+                        min="<%= product.stock > 0 ? 1 : 0 %>"
+                        max="<%= Math.min(product.stock, 3) %>"
+                        step="1"
+                        required
+                        <% if (product.stock <= 0) { %>
+                            disabled
+                        <% } %>
+                    />
 
-                    <% if (product.stock > 0) { %>
+                    <small class="text-muted d-block mt-2">
+                        Maximum 3 units per product.
+                    </small>
 
-                        Add to Cart
+                    <button
+                        type="submit"
+                        class="btn detail-button mt-3"
+                        <% if (product.stock <= 0) { %>
+                            disabled
+                        <% } %>
+                    >
 
-                    <% } else { %>
+                        <i class="bi bi-cart-plus"></i>
 
-                        Out of Stock
+                        <% if (product.stock > 0) { %>
 
-                    <% } %>
+                            Add to Cart
 
-                </button>
+                        <% } else { %>
+
+                            Out of Stock
+
+                        <% } %>
+
+                    </button>
+
+                </form>
 
             </div>
 
@@ -139,7 +152,6 @@
 
     </main>
 
-    <!-- FOOTER PARTIAL -->
     <%- include('partials/footer') %>
 
 </body>
