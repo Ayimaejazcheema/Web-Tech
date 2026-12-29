@@ -104,6 +104,7 @@
                                         <th>Price</th>
                                         <th>Quantity</th>
                                         <th>Line Total</th>
+                                        <th>Action</th>
                                     </tr>
 
                                 </thead>
@@ -139,12 +140,64 @@
                                                 Rs. <%= Number(item.price).toFixed(2) %>
                                             </td>
 
+                                            <!-- UPDATE QUANTITY -->
+
                                             <td>
-                                                <%= item.quantity %>
+
+                                                <form
+                                                    action="/cart/update/<%= item.productId %>"
+                                                    method="POST"
+                                                    class="d-flex flex-column gap-2"
+                                                >
+
+                                                    <input
+                                                        type="number"
+                                                        name="quantity"
+                                                        value="<%= item.quantity %>"
+                                                        step="1"
+                                                        required
+                                                        class="form-control form-control-sm"
+                                                        style="width: 75px;"
+                                                    />
+
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-outline-dark btn-sm"
+                                                    >
+                                                        Update
+                                                    </button>
+
+                                                    <small class="text-muted">
+                                                        Max: <%= Math.min(3, item.stock) %>
+                                                    </small>
+
+                                                </form>
+
                                             </td>
 
                                             <td class="fw-bold">
                                                 Rs. <%= Number(item.lineTotal).toFixed(2) %>
+                                            </td>
+
+                                            <!-- REMOVE PRODUCT -->
+
+                                            <td>
+
+                                                <form
+                                                    action="/cart/remove/<%= item.productId %>"
+                                                    method="POST"
+                                                >
+
+                                                    <button
+                                                        type="submit"
+                                                        class="btn btn-outline-danger btn-sm"
+                                                    >
+                                                        <i class="bi bi-trash"></i>
+                                                        Remove
+                                                    </button>
+
+                                                </form>
+
                                             </td>
 
                                         </tr>
@@ -159,10 +212,32 @@
 
                     </div>
 
-                    <a href="/#menu" class="btn red-button mt-4">
-                        <i class="bi bi-arrow-left"></i>
-                        Continue Shopping
-                    </a>
+                    <!-- CONTINUE SHOPPING AND CLEAR CART -->
+
+                    <div class="d-flex justify-content-between flex-wrap gap-3 mt-4">
+
+                        <a href="/#menu" class="btn red-button">
+
+                            <i class="bi bi-arrow-left"></i>
+                            Continue Shopping
+
+                        </a>
+
+                        <form action="/cart/clear" method="POST">
+
+                            <button
+                                type="submit"
+                                class="btn btn-outline-danger"
+                            >
+
+                                <i class="bi bi-trash"></i>
+                                Clear Cart
+
+                            </button>
+
+                        </form>
+
+                    </div>
 
                 </div>
 
@@ -174,8 +249,6 @@
 
                         <h3 class="mb-4">Order Summary</h3>
 
-                        <!-- SUBTOTAL -->
-
                         <div class="d-flex justify-content-between mb-3">
 
                             <span>Subtotal</span>
@@ -186,8 +259,6 @@
 
                         </div>
 
-                        <!-- SHIPPING -->
-
                         <div class="d-flex justify-content-between mb-3">
 
                             <span>Shipping</span>
@@ -195,7 +266,7 @@
                             <% if (shipping === 0) { %>
 
                                 <strong class="text-success">
-                                    FREE
+                                    Free
                                 </strong>
 
                             <% } else { %>
@@ -209,8 +280,6 @@
                         </div>
 
                         <hr />
-
-                        <!-- GRAND TOTAL -->
 
                         <div class="d-flex justify-content-between align-items-center">
 
@@ -256,7 +325,7 @@
                                     <i class="bi bi-truck"></i>
 
                                     Add Rs. <%= Number(remainingForFreeShipping).toFixed(2) %>
-                                    more to qualify for free shipping.
+                                    more for free shipping
 
                                 </div>
 
